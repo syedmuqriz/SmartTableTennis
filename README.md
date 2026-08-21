@@ -8,6 +8,8 @@ Developed over five iterations, each a working build. The version folders are ke
 
 **Gold Award — Ekspo Rekacipta UniMAP 2026**, exhibited as *Smart Table Tennis Bat* by a seven-member team.
 
+![Certificate of achievement — Gold, Ekspo Rekacipta UniMAP 2026, for the invention of Smart Table Tennis Bat](docs/img/ereka-certificate.png)
+
 📺 **[Presentation video](https://youtu.be/sFDZKIaMx9g)** — the competition submission, showing the bat in use.
 
 <!-- TODO: a photo of the bat with the electronics mounted, and a short GIF of

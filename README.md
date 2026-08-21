@@ -6,9 +6,12 @@ No umpire, no phone app, and no network — inference runs on the microcontrolle
 
 Developed over five iterations, each a working build. The version folders are kept as the design record rather than squashed into one.
 
+**Gold Award — Ekspo Rekacipta UNIMAP 2026.**
+
+📺 **[Presentation video](https://youtu.be/sFDZKIaMx9g)** — the competition submission, showing the bat in use.
+
 <!-- TODO: a photo of the bat with the electronics mounted, and a short GIF of
-     the OLED counting during a rally. Nothing sells an embedded project like
-     seeing it trigger. -->
+     the OLED counting during a rally. -->
 
 ---
 
@@ -117,6 +120,20 @@ Labels are `backhand`, `forehand`, `smash` and `idle`. Anything classified `idle
      against the OLED: detection rate, missed strokes, double counts, and how
      often a hard forehand is promoted to a smash when it should not be.
      Even a 100-stroke hand count beats no number. -->
+
+---
+
+## Credit
+
+The concept comes from **[Smart Table Tennis Bat with Live Analytics](https://www.hackster.io/s4muela/smart-table-tennis-bat-with-live-analytics-360981)** by `s4muela` on Hackster — an instrumented bat classifying strokes with an on-device model is their idea, not mine.
+
+What was built on top of it here:
+
+- **Peak-g smash promotion.** A stroke the model calls backhand or forehand is reclassified as a smash above 2.7 g / 2.5 g, and a model-emitted `smash` label is attributed to a hand using the previous stroke's direction. Intensity and direction are treated as separate axes rather than asking one model to resolve both.
+- **A gating chain before any count** — 1.3 g accel gate, 0.60 confidence floor, two-window label stability, and a latch that holds until the signal drops back under the gate. One swing, one count.
+- **CSV instrumentation per stroke**, carrying peak g alongside the raw label and confidence, so every threshold above is tunable against recorded data.
+- **`STREAM1` / `STREAM0` capture mode**, which turns the same firmware into the data-capture rig for retraining its own model.
+- **Remote and idle resets** over the BLE characteristic and a 30 second timeout.
 
 ---
 

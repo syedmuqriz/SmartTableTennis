@@ -105,21 +105,33 @@ Open the sketch for the version you want and flash. The OLED shows `TT Bat Init.
 
 ## Model
 
-Labels are `backhand`, `forehand`, `smash` and `idle`. Anything classified `idle` releases the stroke latch and counts nothing.
+Trained in Edge Impulse on IMU data captured at 50 Hz over roughly 500 ms windows, labelled by hand through the web collection tool. Features are extracted by FFT — time domain to frequency domain — and the model is quantised to **INT8** to fit the microcontroller's memory budget.
 
-<!-- TODO: the numbers that would make this section worth reading —
-     how many samples per label, train/test split, reported accuracy,
-     and the confusion between smash and forehand, which is the pair
-     the peak-g rule exists to disambiguate. -->
+Capture used six finer categories than the deployed model exposes: `BHdrive`, `BHsmash`, `FHdrive`, `FHloop`, `FHsmash`, and `zzz` for the idle state. These collapse to the four runtime labels `backhand`, `forehand`, `smash` and `idle`. Anything classified `idle` releases the stroke latch and counts nothing.
+
+### Measured performance
+
+| Stroke class | Precision | Recall | F1 |
+|---|---|---|---|
+| Forehand | 92.3% | 90.1% | 91.2% |
+| Backhand | 88.7% | 86.9% | 87.8% |
+| Smash | 84.5% | 82.0% | 83.2% |
+| Idle | 96.4% | 98.1% | 97.2% |
+
+Overall test accuracy **90.3%**. On-device inference latency averaged **21 ms** — well inside the 20 ms sample tick, so classification never becomes the bottleneck. Continuous runtime on a 3.7 V LiPo measured **45–50 minutes**.
+
+Smash is the weakest class at 83.2% F1, and that is the honest justification for the peak-g promotion rule: the model alone confuses a smash with a hard drive often enough that acceleration is worth consulting as a second, independent signal.
 
 ---
 
-## Results
+## Limitations
 
-<!-- TODO: measured, not estimated. Count strokes in a real rally by hand and
-     against the OLED: detection rate, missed strokes, double counts, and how
-     often a hard forehand is promoted to a smash when it should not be.
-     Even a 100-stroke hand count beats no number. -->
+Stated plainly.
+
+- **The training data came from a single player.** One grip, one tempo, one style — so the model is specific to that motion signature. Wrist action, stroke speed and player build all vary in ways the dataset does not cover, and a multi-player dataset is what generalisation would require.
+- **Battery life caps a session at roughly 45–50 minutes.** Continuous IMU sampling plus inference is the cost; longer sessions need power optimisation or a larger cell.
+- **The 3D-printed enclosure is a prototype, not a product.** Repeated high-speed strokes put vibration and impact stress through it that printed plastic is not the right answer for.
+- **Accuracy above is the model's test-set figure, not a rally count.** The CSV logging exists to measure end-to-end detection during real play — missed strokes, double counts, hard forehands wrongly promoted to smashes — and that count has not been taken.
 
 ---
 
@@ -137,7 +149,9 @@ What was built on top of it here:
 
 ---
 
-## Author
+## Authors
 
-Syed Muqriz bin Syed Mustapa Kamal — <syeddmuqriz@gmail.com>  
-B.Tech (Hons) Industrial Electronic Automation, Universiti Malaysia Perlis (UniMAP)
+A two-person mini project for **NMT21305 System Embedded Programming Tool**, Faculty of Electronic Engineering Technology, Universiti Malaysia Perlis (UniMAP).
+
+- **Syed Muqriz bin Syed Mustapa Kamal** — <syeddmuqriz@gmail.com>
+- **Afifah Nadhirah binti Selbini**

@@ -6,7 +6,7 @@ No umpire, no phone app, and no network — inference runs on the microcontrolle
 
 Developed over five iterations, each a working build. The version folders are kept as the design record rather than squashed into one.
 
-**Gold Award — Ekspo Rekacipta UNIMAP 2026.**
+**Gold Award — Ekspo Rekacipta UniMAP 2026**, exhibited as *Smart Table Tennis Bat* by a seven-member team.
 
 📺 **[Presentation video](https://youtu.be/sFDZKIaMx9g)** — the competition submission, showing the bat in use.
 
@@ -151,7 +151,11 @@ What was built on top of it here:
 
 ## Authors
 
-A two-person mini project for **NMT21305 System Embedded Programming Tool**, Faculty of Electronic Engineering Technology, Universiti Malaysia Perlis (UniMAP).
+The firmware and the mini project report are a two-person coursework project for **NMT21305 System Embedded Programming Tool**, Faculty of Electronic Engineering Technology, Universiti Malaysia Perlis (UniMAP).
 
 - **Syed Muqriz bin Syed Mustapa Kamal** — <syeddmuqriz@gmail.com>
 - **Afifah Nadhirah binti Selbini**
+
+The Ekspo Rekacipta UniMAP 2026 exhibition entry that took the Gold Award was submitted by a seven-member team, which includes both of the above.
+
+`docs/mini-project-report.pdf` is the full report — block diagram, flow chart, hardware architecture, dataset collection, model development, results and performance evaluation. Student ID numbers are redacted from the cover page.

@@ -1,163 +1,236 @@
+<p align="center">
+  <img src="assets/hero.jpg" alt="Smart Table Tennis Bat: a bat that counts your strokes" width="100%" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Ekspo%20Rekacipta%20UniMAP%202026-Gold%20Award-d4a017" alt="Gold Award, Ekspo Rekacipta UniMAP 2026" />
+  <img src="https://img.shields.io/badge/validation%20accuracy-88.0%25-2ea44f" alt="validation accuracy 88.0 percent" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Arduino-Nano%2033%20BLE%20Sense%20Rev2-00878f?logo=arduino&logoColor=white" alt="Arduino Nano 33 BLE Sense Rev2" />
+  <img src="https://img.shields.io/badge/Edge%20Impulse-INT8%20model-3b47c2?logo=edgeimpulse&logoColor=white" alt="Edge Impulse INT8 model" />
+  <img src="https://img.shields.io/badge/Bluetooth-Low%20Energy-0082fc?logo=bluetooth&logoColor=white" alt="Bluetooth Low Energy" />
+  <img src="https://img.shields.io/badge/language-C%2B%2B-444444?logo=cplusplus&logoColor=white" alt="C++" />
+  <img src="https://img.shields.io/badge/license-Apache%202.0-444444" alt="Apache 2.0 license" />
+</p>
+
+<div align="center">
+
+<table aria-label="Main links">
+<tr>
+<td width="33%" align="center">
+  <a href="https://youtu.be/sFDZKIaMx9g"><strong>Watch the video</strong></a><br />
+  The bat in use
+</td>
+<td width="33%" align="center">
+  <a href="https://studio.edgeimpulse.com/public/871144/live"><strong>Open the model</strong></a><br />
+  Public Edge Impulse project
+</td>
+<td width="33%" align="center">
+  <a href="#quick-start"><strong>Quick start</strong></a><br />
+  Parts, libraries and upload
+</td>
+</tr>
+</table>
+
+</div>
+
 # Smart Table Tennis Bat
 
-An instrumented table tennis bat that classifies strokes as they are played. An IMU in the handle feeds a sliding window to an on-device Edge Impulse model, which labels each stroke backhand, forehand or smash; counts appear on an OLED on the bat and stream over BLE to a Web Bluetooth dashboard.
+A table tennis bat with a motion sensor and a small AI model in the handle. It recognises each stroke as backhand, forehand or smash, shows the counts on a screen on the bat, and sends them to a web dashboard over Bluetooth.
 
-No umpire, no phone app, and no network — inference runs on the microcontroller itself.
+```text
+swing -> motion sensor -> AI model -> checks -> count -> screen and Bluetooth
+```
 
-Developed over five iterations, each a working build. The version folders are kept as the design record rather than squashed into one.
+The model runs on the microcontroller itself. The bat needs no phone and no internet to count.
 
-**Gold Award — Ekspo Rekacipta UniMAP 2026**, exhibited as *Smart Table Tennis Bat* by a seven-member team.
+| Included | Count | What you get |
+|---|---:|---|
+| Firmware versions | 5 | Each folder is a complete sketch |
+| Strokes | 3 | Backhand, forehand and smash, plus an idle class |
+| Counters | 4 | Backhand, forehand, backhand smash and forehand smash |
+| Sampling rate | 50 Hz | Acceleration and rotation on three axes |
 
-![Certificate of achievement — Gold, Ekspo Rekacipta UniMAP 2026, for the invention of Smart Table Tennis Bat](docs/img/ereka-certificate.png)
+## Gallery
 
-📺 **[Presentation video](https://youtu.be/sFDZKIaMx9g)** — the competition submission, showing the bat in use.
+<table aria-label="Gallery" width="100%">
+<tr>
+<td width="33%" align="center">
+<a href="assets/photos/handle.jpg">
+<img src="assets/photos/handle.jpg" width="270" alt="3D-printed handle with screen" /><br />
+<strong>3D-printed handle</strong>
+</a>
+<br />Screen and electronics inside
+</td>
+<td width="33%" align="center">
+<a href="assets/photos/oled.jpg">
+<img src="assets/photos/oled.jpg" width="270" alt="Counts on the screen" /><br />
+<strong>Counts on the bat</strong>
+</a>
+<br />Four counters and the last stroke
+</td>
+<td width="33%" align="center">
+<a href="assets/photos/signal.jpg">
+<img src="assets/photos/signal.jpg" width="270" alt="Forehand signal in Edge Impulse" /><br />
+<strong>Forehand signal</strong>
+</a>
+<br />Motion data used for training
+</td>
+</tr>
+<tr>
+<td width="33%" align="center">
+<a href="assets/photos/dashboard.jpg">
+<img src="assets/photos/dashboard.jpg" width="270" alt="Live web dashboard" /><br />
+<strong>Live dashboard</strong>
+</a>
+<br />Counts over Bluetooth
+</td>
+<td width="33%" align="center">
+<a href="assets/photos/summary.jpg">
+<img src="assets/photos/summary.jpg" width="270" alt="Session summary" /><br />
+<strong>Session summary</strong>
+</a>
+<br />Stroke mix and timeline from a CSV
+</td>
+<td width="33%" align="center">
+<a href="assets/photos/model.jpg">
+<img src="assets/photos/model.jpg" width="270" alt="Model result in Edge Impulse" /><br />
+<strong>Model result</strong>
+</a>
+<br />Confusion matrix in Edge Impulse
+</td>
+</tr>
+</table>
 
-<!-- TODO: a photo of the bat with the electronics mounted, and a short GIF of
-     the OLED counting during a rally. -->
+## Quick Start
 
----
+> [!IMPORTANT]
+> The AI model is a separate library. Without `Table_Tennis_inferencing` the sketch does not compile.
 
-## Hardware
+You need an **Arduino Nano 33 BLE Sense Rev2**, an **SSD1306 OLED, 128 x 32** (I2C address `0x3C`) and the Arduino IDE.
 
-| Component | Part | Notes |
-|---|---|---|
-| Microcontroller | Arduino Nano 33 BLE Sense Rev2 | Runs the classifier on-device |
-| IMU | Bosch BMI270 + BMM150 | On-board, via `Arduino_BMI270_BMM150` |
-| Display | SSD1306 OLED, 128 × 32 | I²C address `0x3C` |
-| Radio | BLE, on-board | `ArduinoBLE`, no separate module |
+1. Connect the OLED: `SDA` to `A4`, `SCL` to `A5`, `VCC` to `3.3V` and `GND` to `GND`. The motion sensor is already on the board.
+2. In the Arduino IDE, install the board package **Arduino Mbed OS Nano Boards**.
+3. Install the libraries `Arduino_BMI270_BMM150`, `Adafruit SSD1306`, `Adafruit GFX` and `ArduinoBLE`.
+4. Open the [public Edge Impulse project](https://studio.edgeimpulse.com/public/871144/live), clone it, and build an **Arduino library** under **Deployment**.
+5. Add the ZIP with **Sketch > Include Library > Add .ZIP Library**.
+6. Open `Version05_FINAL_RESULT/IMPROVEMENT.ino` and upload it. The Arduino IDE asks to move the file into a folder with the same name. Accept it.
 
-Wiring is I²C only — the IMU is on the board itself, and the OLED takes SDA, SCL, 3V3 and GND. There is no HC-05 and no serial Bluetooth module anywhere in this project.
+The screen shows `TT Bat Init...` and then `BLE OK` and `Ready...`. If it shows `IMU FAIL` or `BLE FAIL`, that part did not start.
 
----
-
-## How it works
-
-**Sampling.** The IMU is read on a fixed 20 ms tick — 50 Hz — into a sliding window sized by the Edge Impulse model (`EI_CLASSIFIER_DSP_INPUT_FRAME_SIZE`). The window advances by half its length each time, so consecutive windows overlap by 50% and a stroke landing on a window boundary is still seen whole by the next one.
-
-**Gating before inference.** Two gates stand between a movement and a counted stroke. The window's peak acceleration magnitude must reach **1.3 g** before the classifier is run at all, which keeps idle handling and walking from burning inference cycles. The classifier's own confidence must then reach **0.60**, and the same label must come back on **two consecutive windows** before anything is counted. A `stroke_latched` flag holds until the signal drops back below the accel gate, so one swing produces one count rather than one per window.
-
-**Smash detection is not left to the model alone.** A stroke the model calls backhand is promoted to a backhand smash if the window's peak reached **2.7 g**; forehand promotes at **2.5 g**. When the model does emit its own `smash` label, the direction of the previous stroke decides whether it is recorded as a backhand or forehand smash — the model knows a smash happened, but the peak-g rule and the direction history are what place it.
-
-**Output.** Four counters (BH, FH, BHSm, FHSm) plus the last stroke render to the OLED every 300 ms. The same figures go out over BLE every 250 ms as a comma-separated string on a single characteristic. Every counted stroke also prints a CSV row over serial at 115200 — timestamp, all four counts, stroke type, peak g, the raw model label and its confidence — which is what makes the thresholds above tunable against real data instead of guessed.
-
-**Resets.** Counters clear on a 30 second idle timeout, on `RESET` typed over serial, or on `RESET` written to the BLE characteristic from the browser.
-
-### BLE interface
-
-| | |
-|---|---|
-| Device name | `SmartTTBat` |
-| Service UUID | `00001234-0000-1000-8000-00805f9b34fb` |
-| Characteristic | `00001235-0000-1000-8000-00805f9b34fb` |
-| Properties | Read, Notify, Write, WriteWithoutResponse |
-| Payload | `BH=0,BHSm=0,FH=0,FHSm=0,Tot=0,Last=none` |
-
-Write the ASCII string `RESET` to the characteristic to clear the counters remotely.
-
-### Serial commands
+<details>
+<summary><strong>Serial commands (115200 baud, version 5)</strong></summary>
 
 | Command | Effect |
 |---|---|
 | `HELP` | List the commands |
-| `STREAM1` | Raw IMU streaming for Edge Impulse data capture |
-| `STREAM0` | Back to normal inference, OLED and BLE |
-| `RESET` | Clear counters locally |
+| `STREAM1` | Send only raw sensor data, to collect training data for Edge Impulse |
+| `STREAM0` | Go back to normal counting |
+| `RESET` | Set all counters to zero |
 
-`STREAM1` suppresses inference, the OLED and BLE stats entirely and prints nothing but `ax,ay,az,gx,gy,gz` rows, so the Edge Impulse serial forwarder sees a clean stream. Close the Serial Monitor before running the forwarder — both cannot hold the port.
+Close the Serial Monitor before you start the Edge Impulse forwarder. Both cannot use the port at the same time.
 
----
+</details>
+
+<details>
+<summary><strong>Bluetooth interface</strong></summary>
+
+| | |
+|---|---|
+| Device name | `SmartTTBat` |
+| Service | `00001234-0000-1000-8000-00805f9b34fb` |
+| Characteristic | `00001235-0000-1000-8000-00805f9b34fb` |
+| Properties | Read, notify, write, write without response |
+| Data | `BH=0,BHSm=0,FH=0,FHSm=0,Tot=0,Last=none` |
+
+Write the text `RESET` to the characteristic to set the counters to zero (versions 4 and 5).
+
+</details>
+
+## How It Works
+
+- **One second of movement at a time.** The sensor is read every 20 ms. The model looks at a window of 50 samples, and each new window overlaps the last one by half.
+- **Small movements are ignored.** The model runs only if the peak acceleration is at least 1.3 g.
+- **Two checks before a count.** The confidence must be at least 0.60, and two windows in a row must give the same label.
+- **One swing, one count.** After a count, the bat waits until the movement stops before it counts again.
+- **Force decides a smash.** A backhand with a peak of 2.7 g or more counts as a backhand smash. For a forehand the limit is 2.5 g. If the model itself says "smash", the last direction decides the side.
+- **Automatic reset.** From version 3, the counters go back to zero after 30 seconds without a stroke.
+
+Each counted stroke is also printed as a CSV row with its peak g, label and confidence, so the limits can be tuned with real data.
+
+## Model Results
+
+These figures are from the [public Edge Impulse project](https://studio.edgeimpulse.com/public/871144/live), for the INT8 model on the **validation set**:
+
+| Class | Correct | F1 score |
+|---|---:|---:|
+| Backhand | 94.0% | 0.93 |
+| Forehand | 85.7% | 0.83 |
+| Idle | 89.1% | 0.88 |
+| Smash | 81.4% | 0.85 |
+| **All** | **88.0%** | **0.88** |
+
+Smash is the class that the model misses most often. This is why the force of the swing is used as a second signal.
 
 ## Versions
 
-Each folder is a complete sketch. The progression is additive.
-
-| Version | Directory | What it added |
+| Version | Folder | What it added |
 |---|---|---|
-| v01 | `Version01_BTOOTH` | Edge Impulse inference, accel and confidence gating, label stability, peak-g smash promotion, OLED, BLE notify, CSV logging |
-| v02 | `Version02_BTOOTH_WEB` | Cleanup pass — same function set as v01, comments and dead weight trimmed |
-| v03 | `Version03_BTOOTH_WEBRESET` | 30 second idle auto-reset |
-| v04 | `Version04_WEBRESET_SAMPLING` | Remote reset — the BLE characteristic became writable so the browser can send `RESET` |
-| v05 | `Version05_FINAL_RESULT` | `STREAM1` / `STREAM0` live sampling mode for Edge Impulse data capture |
+| 1 | `Version01_BTOOTH` | Model, checks, smash rule, screen, Bluetooth and CSV |
+| 2 | `Version02_BTOOTH_WEB` | Cleaner code with the same functions |
+| 3 | `Version03_BTOOTH_WEBRESET` | Automatic reset after 30 seconds |
+| 4 | `Version04_WEBRESET_SAMPLING` | Reset from the browser over Bluetooth |
+| 5 | `Version05_FINAL_RESULT` | Raw data mode to collect training data |
 
-The folder names date from an earlier plan and are a version out of step with what each build actually changed — the table above is taken from the source, not the names.
+The folder names come from an earlier plan. The table shows what the code really does.
 
----
+## What's Inside
 
-## Building it
+```text
+SmartTableTennis/
+|-- Version01_BTOOTH/ ... Version05_FINAL_RESULT/   # five Arduino sketches
+|-- docs/
+|   `-- ereka-certificate.pdf     # Gold Award certificate
+|-- assets/                       # pictures for this page
+|-- LICENSE                       # Apache License 2.0
+`-- NOTICE                        # authors and the original project
+```
 
-Arduino IDE, board **Arduino Nano 33 BLE Sense Rev2** (Arduino Mbed OS Nano boards).
+## Known Gaps
 
-**Libraries**
+- The training data is about five minutes long and comes from one player. Other players may get lower accuracy.
+- Nobody has counted the errors in a real rally yet, such as missed strokes or double counts.
+- The Bluetooth connection has no pairing or password. Anyone near the bat can read the counts or reset them. No personal data is sent.
+- The web dashboard is shown in the pictures, but its files are not in this repository.
+- The 3D-printed handle is a prototype and is not made for long, hard use.
 
-| Library | Supplies |
-|---|---|
-| `Arduino_BMI270_BMM150` | IMU |
-| `Adafruit_SSD1306` + `Adafruit_GFX` | OLED |
-| `ArduinoBLE` | BLE peripheral |
-| `Table_Tennis_inferencing` | The Edge Impulse model, exported as an Arduino library |
+## Award
 
-`Table_Tennis_inferencing` is not on the library manager — it is the deployment ZIP from the Edge Impulse project, added through **Sketch → Include Library → Add .ZIP Library**.
+**Gold Award, Ekspo Rekacipta UniMAP 2026.** The exhibition entry was made by a team of seven people, who are named on the certificate.
 
-<!-- TODO: export the Edge Impulse model and commit the ZIP, or link the
-     public EI project. Without it nobody else can build this. -->
+<p align="center">
+  <a href="docs/ereka-certificate.pdf"><img src="docs/img/ereka-certificate.png" alt="Gold Award certificate, Ekspo Rekacipta UniMAP 2026" width="60%" /></a>
+</p>
 
-Open the sketch for the version you want and flash. The OLED shows `TT Bat Init...`, then `BLE OK / Ready...` once the IMU and radio are up; a hang on either is reported on the display rather than silently.
+## Credits
 
----
+This project is based on [Smart Table Tennis Bat with Live Analytics](https://www.hackster.io/s4muela/smart-table-tennis-bat-with-live-analytics-360981) by Samuel Alexander ([code on GitHub](https://github.com/SamuelAlexander/smart-table-tennis-bat-with-edge-impulse)). The idea, the parts, the sliding window and the first limits for force and confidence come from that project.
 
-## Model
+What is different here:
 
-Trained in Edge Impulse on IMU data captured at 50 Hz over roughly 500 ms windows, labelled by hand through the web collection tool. Features are extracted by FFT — time domain to frequency domain — and the model is quantised to **INT8** to fit the microcontroller's memory budget.
+- a new model with four classes, trained with our own data
+- the smash rule based on force and direction
+- the two-window check and the lock that gives one count for each swing
+- Bluetooth counts, the live dashboard and the session summary
+- CSV output, the raw data mode, and the resets
 
-Capture used six finer categories than the deployed model exposes: `BHdrive`, `BHsmash`, `FHdrive`, `FHloop`, `FHsmash`, and `zzz` for the idle state. These collapse to the four runtime labels `backhand`, `forehand`, `smash` and `idle`. Anything classified `idle` releases the stroke latch and counts nothing.
+The firmware is coursework by two students for **NMT21305 System Embedded Programming Tool**, Universiti Malaysia Perlis (UniMAP):
 
-### Measured performance
-
-| Stroke class | Precision | Recall | F1 |
-|---|---|---|---|
-| Forehand | 92.3% | 90.1% | 91.2% |
-| Backhand | 88.7% | 86.9% | 87.8% |
-| Smash | 84.5% | 82.0% | 83.2% |
-| Idle | 96.4% | 98.1% | 97.2% |
-
-Overall test accuracy **90.3%**. On-device inference latency averaged **21 ms** — well inside the 20 ms sample tick, so classification never becomes the bottleneck. Continuous runtime on a 3.7 V LiPo measured **45–50 minutes**.
-
-Smash is the weakest class at 83.2% F1, and that is the honest justification for the peak-g promotion rule: the model alone confuses a smash with a hard drive often enough that acceleration is worth consulting as a second, independent signal.
-
----
-
-## Limitations
-
-Stated plainly.
-
-- **The training data came from a single player.** One grip, one tempo, one style — so the model is specific to that motion signature. Wrist action, stroke speed and player build all vary in ways the dataset does not cover, and a multi-player dataset is what generalisation would require.
-- **Battery life caps a session at roughly 45–50 minutes.** Continuous IMU sampling plus inference is the cost; longer sessions need power optimisation or a larger cell.
-- **The 3D-printed enclosure is a prototype, not a product.** Repeated high-speed strokes put vibration and impact stress through it that printed plastic is not the right answer for.
-- **Accuracy above is the model's test-set figure, not a rally count.** The CSV logging exists to measure end-to-end detection during real play — missed strokes, double counts, hard forehands wrongly promoted to smashes — and that count has not been taken.
-
----
-
-## Credit
-
-The concept comes from **[Smart Table Tennis Bat with Live Analytics](https://www.hackster.io/s4muela/smart-table-tennis-bat-with-live-analytics-360981)** by `s4muela` on Hackster — an instrumented bat classifying strokes with an on-device model is their idea, not mine.
-
-What was built on top of it here:
-
-- **Peak-g smash promotion.** A stroke the model calls backhand or forehand is reclassified as a smash above 2.7 g / 2.5 g, and a model-emitted `smash` label is attributed to a hand using the previous stroke's direction. Intensity and direction are treated as separate axes rather than asking one model to resolve both.
-- **A gating chain before any count** — 1.3 g accel gate, 0.60 confidence floor, two-window label stability, and a latch that holds until the signal drops back under the gate. One swing, one count.
-- **CSV instrumentation per stroke**, carrying peak g alongside the raw label and confidence, so every threshold above is tunable against recorded data.
-- **`STREAM1` / `STREAM0` capture mode**, which turns the same firmware into the data-capture rig for retraining its own model.
-- **Remote and idle resets** over the BLE characteristic and a 30 second timeout.
-
----
-
-## Authors
-
-The firmware and the mini project report are a two-person coursework project for **NMT21305 System Embedded Programming Tool**, Faculty of Electronic Engineering Technology, Universiti Malaysia Perlis (UniMAP).
-
-- **Syed Muqriz bin Syed Mustapa Kamal** — <syeddmuqriz@gmail.com>
+- **Syed Muqriz bin Syed Mustapa Kamal**
 - **Afifah Nadhirah binti Selbini**
 
-The Ekspo Rekacipta UniMAP 2026 exhibition entry that took the Gold Award was submitted by a seven-member team, which includes both of the above.
+## License
 
-`docs/mini-project-report.pdf` is the full report — block diagram, flow chart, hardware architecture, dataset collection, model development, results and performance evaluation. Student ID numbers are redacted from the cover page.
+[Apache License 2.0](LICENSE), the same license as the original project on GitHub. See [NOTICE](NOTICE). The certificate and the university logo are not part of this license.

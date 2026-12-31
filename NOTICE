@@ -1,0 +1,7 @@
+Smart Table Tennis Bat
+Copyright 2026 Syed Muqriz bin Syed Mustapa Kamal and Afifah Nadhirah binti Selbini
+
+This project is based on "Smart Table Tennis Bat with Live Analytics" by
+Samuel Alexander, published under the Apache License 2.0:
+https://github.com/SamuelAlexander/smart-table-tennis-bat-with-edge-impulse
+The firmware was changed and extended. The README lists the differences.

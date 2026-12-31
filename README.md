@@ -62,7 +62,7 @@ The model runs on the microcontroller itself. The bat needs no phone and no inte
 <img src="assets/photos/handle.jpg" width="270" alt="3D-printed handle with screen" /><br />
 <strong>3D-printed handle</strong>
 </a>
-<br />Screen and electronics inside
+<br />Design by Samuel Alexander
 </td>
 <td width="33%" align="center">
 <a href="assets/photos/oled.jpg">
@@ -117,6 +117,8 @@ You need an **Arduino Nano 33 BLE Sense Rev2**, an **SSD1306 OLED, 128 x 32** (I
 4. Open the [public Edge Impulse project](https://studio.edgeimpulse.com/public/871144/live), clone it, and build an **Arduino library** under **Deployment**.
 5. Add the ZIP with **Sketch > Include Library > Add .ZIP Library**.
 6. Open `Version05_FINAL_RESULT/IMPROVEMENT.ino` and upload it. The Arduino IDE asks to move the file into a folder with the same name. Accept it.
+
+To build the handle too, print the two [STL files from the original project](https://github.com/SamuelAlexander/smart-table-tennis-bat-with-edge-impulse/tree/main/stl-files).
 
 The screen shows `TT Bat Init...` and then `BLE OK` and `Ready...`. If it shows `IMU FAIL` or `BLE FAIL`, that part did not start.
 
@@ -216,7 +218,7 @@ SmartTableTennis/
 
 ## Credits
 
-This project is based on [Smart Table Tennis Bat with Live Analytics](https://www.hackster.io/s4muela/smart-table-tennis-bat-with-live-analytics-360981) by Samuel Alexander ([code on GitHub](https://github.com/SamuelAlexander/smart-table-tennis-bat-with-edge-impulse)). The idea, the parts, the sliding window and the first limits for force and confidence come from that project.
+This project is based on [Smart Table Tennis Bat with Live Analytics](https://www.hackster.io/s4muela/smart-table-tennis-bat-with-live-analytics-360981) by Samuel Alexander ([code on GitHub](https://github.com/SamuelAlexander/smart-table-tennis-bat-with-edge-impulse)). The idea, the parts, the sliding window and the first limits for force and confidence come from that project. The handle is printed from [his STL files](https://github.com/SamuelAlexander/smart-table-tennis-bat-with-edge-impulse/tree/main/stl-files).
 
 What is different here:
 
